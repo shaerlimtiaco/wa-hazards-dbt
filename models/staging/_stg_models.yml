@@ -1,0 +1,19 @@
+version: 2
+
+models:
+  - name: stg_usgs_earthquakes
+    description: "One row per earthquake, newest copy only."
+    columns:
+      - name: earthquake_id
+        description: "USGS event ID. Primary key."
+        data_tests:
+          - unique
+          - not_null
+      - name: occurred_at
+        data_tests:
+          - not_null
+      - name: review_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["automatic", "reviewed", "deleted"]

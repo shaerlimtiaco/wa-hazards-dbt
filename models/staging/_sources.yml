@@ -1,0 +1,12 @@
+version: 2
+
+sources:
+  - name: raw
+    database: wa-hazards-dbt
+    schema: raw
+    tables:
+      - name: usgs_earthquakes
+        description: "USGS 30-day earthquake feed, appended untouched by extract_load.py"
+        loaded_at_field: loaded_at
+        freshness:
+          warn_after: {count: 36, period: hour}

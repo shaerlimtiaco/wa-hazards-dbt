@@ -1,0 +1,13 @@
+name: wa_hazards
+version: "1.0.0"
+profile: wa_hazards
+
+model-paths: ["models"]
+test-paths: ["tests"]
+
+models:
+  wa_hazards:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

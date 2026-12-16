@@ -9,6 +9,9 @@ from datetime import datetime, timezone
 import requests
 from google.cloud import bigquery
 
+import gzip
+from pathlib import Path
+
 URL = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_month.geojson"
 TABLE = "wa-hazards-dbt.raw.usgs_earthquakes"
 
@@ -24,6 +27,13 @@ rows = [
     {"feature_id": f["id"], "feature_json": json.dumps(f), "loaded_at": loaded_at}
     for f in data["features"]
 ]
+
+archive = Path("archive")
+archive.mkdir(exist_ok=True)
+stamp = loaded_at[:19].replace(":", "-")
+with gzip.open(archive / f"usgs_{stamp}.geojson.gz", "wt", encoding="utf-8") as f:
+    json.dump(data, f)
+print(f"Archived:         archive/usgs_{stamp}.geojson.gz")
 
 # Load
 schema = [

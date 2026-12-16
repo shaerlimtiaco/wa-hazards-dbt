@@ -84,6 +84,7 @@ mf query --metrics earthquakes_near_city --group-by metric_time__day --start-tim
 - **Strongest is not latest.** `strongest_magnitude_near_city` refers to one event, which is not necessarily the most recent one.
 - **Zero-quake cities.** The metric is built on the pair-grain fact table, so cities with no nearby earthquakes (Lakewood) do not appear when grouping by city. The mart is the source for "every city, including zeros."
 - **History starts at the first load.** The USGS feed only covers 30 days, so earlier history depends on how often the loader runs.
+- **Sandbox expiration.** The BigQuery sandbox deletes tables 60 days after creation; the raw table expires Feb 14, 2027. Each run also saves the raw feed to a local compressed archive, so the raw table can be rebuilt from it with no history lost.
 
 ## Cost
 

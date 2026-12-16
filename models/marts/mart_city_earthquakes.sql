@@ -20,7 +20,7 @@ select
     c.county,
     count(q.earthquake_id)  as quakes_within_10mi,
     max(q.magnitude)        as strongest_magnitude,
-    max(q.occurred_at)      as latest_quake_at
+    max(q.occurred_at)      most_recent_quake_at
 from cities c
 left join quakes q
     on st_dwithin(c.location, q.location, 16093.44)   -- 10 miles in meters

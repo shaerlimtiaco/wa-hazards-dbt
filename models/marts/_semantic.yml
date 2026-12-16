@@ -2,6 +2,7 @@ version: 2
 
 models:
   - name: metricflow_time_spine
+    description: "Calendar table with one row per day (2026-01-01 to 2027-12-31), so days with no earthquakes still appear."
     time_spine:
       standard_granularity_column: date_day
     columns:
@@ -10,7 +11,7 @@ models:
 
 semantic_models:
   - name: city_earthquakes
-    description: "One row per city and earthquake pair, epicenter within 10 miles of the city center point."
+    description: "One row per city-earthquake pair within 10 miles, built on fct_city_earthquakes."
     model: ref('fct_city_earthquakes')
     defaults:
       agg_time_dimension: occurred_date
@@ -40,22 +41,18 @@ semantic_models:
 
 metrics:
   - name: earthquakes_near_city
-    label: "Earthquakes near a city"
-    description: >
-      Number of distinct USGS events of type earthquake (excluding quarry blasts, explosions
-      and deleted events) whose epicenter is within 10 miles (16,093.44 m) of the city center
-      point. Covers every event loaded since the first run (starting Nov 16, 2026). Caveats:
-      measured from an approximate center point, not the city boundary; one earthquake can
-      count for several cities.
+    label: Earthquakes near city
+    description: "Number of distinct USGS events of type earthquake (excluding quarry blasts, explosions and deleted events) whose epicenter is within 10 miles (16,093.44 m) of the city center point. Covers every event loaded since the first run (starting Nov 16, 2026). Days with no earthquakes show 0. Caveats: measured from an approximate center point, not the city boundary; one earthquake can count for several cities."
     type: simple
     type_params:
-      measure: earthquake_count
+      measure:
+        name: earthquake_count
+        fill_nulls_with: 0
+        join_to_timespine: true
 
   - name: strongest_magnitude_near_city
-    label: "Strongest earthquake near a city"
-    description: >
-      Highest magnitude among earthquakes counted in earthquakes_near_city. This is one
-      event; its time is not the same as the most recent earthquake.
+    label: Strongest magnitude near city
+    description: "Largest magnitude among earthquakes within 10 miles of the city center point. This is one event, not the most recent one; the strongest and the latest quake can be different events. Days with no earthquakes stay blank, not 0, because no quake means no magnitude."
     type: simple
     type_params:
       measure: max_magnitude

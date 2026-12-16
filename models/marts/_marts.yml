@@ -1,0 +1,13 @@
+version: 2
+
+models:
+  - name: mart_city_earthquakes
+    description: "One row per city. Earthquakes within 10 miles (16,093.44 m) of the city center point."
+    columns:
+      - name: city
+        data_tests:
+          - unique
+          - not_null
+      - name: quakes_within_10mi
+        data_tests:
+          - not_null

@@ -1,0 +1,61 @@
+version: 2
+
+models:
+  - name: metricflow_time_spine
+    time_spine:
+      standard_granularity_column: date_day
+    columns:
+      - name: date_day
+        granularity: day
+
+semantic_models:
+  - name: city_earthquakes
+    description: "One row per city and earthquake pair, epicenter within 10 miles of the city center point."
+    model: ref('fct_city_earthquakes')
+    defaults:
+      agg_time_dimension: occurred_date
+    entities:
+      - name: city_quake
+        type: primary
+        expr: city_quake_id
+      - name: earthquake
+        type: foreign
+        expr: earthquake_id
+    dimensions:
+      - name: occurred_date
+        type: time
+        type_params:
+          time_granularity: day
+      - name: city
+        type: categorical
+      - name: county
+        type: categorical
+    measures:
+      - name: earthquake_count
+        agg: count_distinct
+        expr: earthquake_id
+      - name: max_magnitude
+        agg: max
+        expr: magnitude
+
+metrics:
+  - name: earthquakes_near_city
+    label: "Earthquakes near a city"
+    description: >
+      Number of distinct USGS events of type earthquake (excluding quarry blasts, explosions
+      and deleted events) whose epicenter is within 10 miles (16,093.44 m) of the city center
+      point. Covers every event loaded since the first run (starting Nov 16, 2026). Caveats:
+      measured from an approximate center point, not the city boundary; one earthquake can
+      count for several cities.
+    type: simple
+    type_params:
+      measure: earthquake_count
+
+  - name: strongest_magnitude_near_city
+    label: "Strongest earthquake near a city"
+    description: >
+      Highest magnitude among earthquakes counted in earthquakes_near_city. This is one
+      event; its time is not the same as the most recent earthquake.
+    type: simple
+    type_params:
+      measure: max_magnitude

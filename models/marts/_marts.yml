@@ -11,3 +11,14 @@ models:
       - name: quakes_within_10mi
         data_tests:
           - not_null
+
+  - name: fct_city_earthquakes
+    description: "Grain: one row per city and earthquake pair, epicenter within 10 miles (16,093.44 m) of the city center point."
+    columns:
+      - name: city_quake_id
+        data_tests:
+          - unique
+          - not_null
+      - name: occurred_at
+        data_tests:
+          - not_null
